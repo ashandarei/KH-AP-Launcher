@@ -24,7 +24,7 @@ for name in ("Extract.dll", "Extract.deps.json", "Extract.runtimeconfig.json"):
 subprocess.run([*command, "kh_launcher.py"], check=True)
 exe = ROOT / "dist/KH-AP-Launcher.exe"
 subprocess.run([exe, "--self-test"], timeout=60, check=True)
-with zipfile.ZipFile("dist/KH-AP-Launcher-v0.1.0.zip", "w", zipfile.ZIP_DEFLATED) as z:
+with zipfile.ZipFile("dist/KH-AP-Launcher-v0.2.0.zip", "w", zipfile.ZIP_DEFLATED) as z:
     z.write(exe, exe.name)
     z.write("README.md")
     z.write(Path(sys.base_prefix) / "LICENSE.txt", "licenses/Python.txt")

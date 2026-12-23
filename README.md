@@ -1,13 +1,24 @@
 # KH AP Launcher
 
-Install and switch Kingdom Hearts Final Mix seeds on Windows x64. This first version supports the English PC collection on Steam and Epic. It uses OpenKH components directly and does not require the Mods Manager.
+Set up six Archipelago games on Windows x64. PC games use OpenKH components directly. There is no need to open the Mods Manager. AES can start the separate clients. Standalone users should open their matching world client unless playing the KH1 beta.
 
-## Play
+## Choose your game
+
+* **Birth by Sleep Final Mix** uses the 1.5+2.5 collection. Install the character's player ZIP and connect the KHBBS Client. Only install a trusted seed, as it includes executable Lua code.
+* **Re:Chain of Memories** uses the same collection. Choose **Install mod**, then **Play**. Connect the KHRECOM Client at the title screen. No player ZIP is needed.
+* **Dream Drop Distance** uses the HD 2.8 collection. Run the game once first, install the mod and connect the KHDDD Client.
+* **Chain of Memories (GBA)** needs BizHawk and your own US .gba file. Select EmuHawk.exe and the ROM, then **Launch emulator**. The launcher supplies the verified Lua connector. Connect the KHCOM Client.
+* **358/2 Days (DS)** needs your own European .nds file. Choose **Launch emulator** to download and launch MelonMix AP v0.4. Connect the KH Days Client to MelonMix at the train station plaza and then to your AP server. This emulator integration is experimental.
+* **Kingdom Hearts Final Mix** supports two worlds with different clients. See below.
+
+The launcher does not include ROMs. Use the APWorld and client matching the room. The companion downloads come from [BBS](https://github.com/gaithern/KH-BBS-AP-LUA), [Re:CoM](https://github.com/gaithern/KH-RECOM-AP-LUA), [DDD](https://github.com/LuxMake/KHDDD-AP), [CoM](https://github.com/gaithernOrg/ArchipelagoKHCOM/releases/tag/1.0.1) and [MelonMix AP](https://github.com/LanaHIki/KHMelonMixAP/releases/tag/0.4).
+
+## Play Kingdom Hearts Final Mix
 
 1. Close the collection and extract the [Windows release](https://github.com/ashandarei/KH-AP-Launcher/releases/latest) to a writable folder. Run `KH-AP-Launcher.exe`.
 2. Confirm the store and the folder containing `KINGDOM HEARTS FINAL MIX.exe`. Choose the player ZIP or a generation ZIP containing one matching KH1 player. AES can fill in the ZIP, player and server.
 3. Select **Install seed**. Review the paths and dependencies. Only install from trusted rooms. The mods and generator run code locally.
-4. Select **Play KH1** and connect as described below. Close the game before switching players or seeds. This launcher does not switch save files.
+4. Select **Play** and connect as described below. Close the game before switching players or seeds. This launcher does not switch save files.
 
 | World | Connection | Installation |
 |---|---|---|
@@ -20,7 +31,7 @@ The ZIP filename alone does not identify the version. The launcher checks the pl
 
 The launcher reuses the Panacea mod path when configured. Otherwise it uses `%LOCALAPPDATA%\KH AP Launcher\mod`. It installs the shared Panacea and LuaBackend files, updates the KH1 scripts entry, and sets quick launch to KH1 when playing. Conflicting loaders and custom absolute KH1 script folders stop setup. Settings backups and verified downloads are in `%LOCALAPPDATA%\KH AP Launcher`.
 
-An existing unmanaged `kh1` folder moves to `kh1.before-kh-ap` next to it. **Disable mod** restores it. Shared loaders stay installed. The managed `kh1` folder is replaced when switching or disabling a seed. Keep personal mods outside that folder. If you use another mod manager, disable the managed mod before rebuilding elsewhere. No game assets or generated player files are included in this release.
+The previous mod folder for the selected PC game is set aside, e.g. `kh1.before-kh-ap`. **Disable mod** restores it. Shared loaders stay installed. The managed folder is replaced when switching or disabling a seed. Keep personal mods outside that folder. If you use another mod manager, disable the managed mod before rebuilding elsewhere. No game assets or generated player files are included in this release.
 
 ## Sources and build
 

@@ -71,6 +71,55 @@ class LauncherTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             kh.lua_settings(updated.decode(), self.game, "Steam")
 
+    def test_bbs_seed_uses_fixed_target_and_matches_slot(self):
+        self.path.write_bytes(zip_data({
+            "archipelago.json": json.dumps({"game": "Kingdom Hearts Birth by Sleep", "player_name": "Alice"}),
+            "mod.yml": "ignored", "seed.lua": 'LUAGUI_NAME = "bbsAPSeed"',
+        }))
+        _, data = kh.read_seed(self.path, "Alice", "bbs")
+        self.assertEqual(set(data), {"scripts/seed.lua"})
+        with self.assertRaises(ValueError):
+            kh.read_seed(self.path, "Bob", "bbs")
+        with self.assertRaises(ValueError):
+            kh.read_seed(self.path, "Alice", "kh1")
+
+    def test_titles_keep_separate_mod_roots(self):
+        self.enterContext(patch.object(kh, "loaders", return_value={}))
+        self.enterContext(patch.object(kh, "closed"))
+        mod = zip_data({"mod/mod.yml": "assets: [{name: scripts/test.lua, method: copy, source: [{name: A.lua}]}]",
+                        "mod/a.lua": b"test"})
+        self.enterContext(patch.object(kh, "package", side_effect=lambda *_: zipfile.ZipFile(io.BytesIO(mod))))
+        with patch.object(kh.os, "startfile", create=True) as launch:
+            for key in ("bbs", "kh3d", "recom"):
+                (self.game / kh.PROGRAMS[key]).touch()
+                info = {"world": key, "player": "Alice", "seed": "123"}
+                kh.switch(self.game, "Steam", (info, {}), lambda _: None, key)
+                kh.play(self.game, "Steam", info, key)
+                launch.assert_called_with("steam://rungameid/" + ("2552440" if key == "kh3d" else "2552430"))
+        kh.switch(self.game, "Steam", key="bbs")
+        root = kh.mod_root(self.game)
+        self.assertFalse((root / "bbs").exists())
+        for key in ("kh3d", "recom"):
+            self.assertEqual((root / key / "scripts/test.lua").read_bytes(), b"test")
+
+    def test_emulator_routes(self):
+        hawk = self.base / "EmuHawk.exe"
+        hawk.touch()
+        with (patch.object(kh.subprocess, "Popen") as spawn, patch.object(kh, "download", return_value=hawk),
+              patch.object(kh, "package", return_value=zipfile.ZipFile(io.BytesIO(zip_data({"MelonMix.exe": b"ok"}))))):
+            rom = self.base / "my game.gba"
+            rom.touch()
+            kh.emulator("com", rom, hawk, print)
+            command = spawn.call_args.args[0]
+            self.assertEqual(command[0], str(hawk))
+            self.assertTrue(command[1].startswith("--lua="))
+            with self.assertRaises(ValueError):
+                kh.emulator("days", rom, hawk, print)
+            nds = self.base / "days.nds"
+            nds.touch()
+            kh.emulator("days", nds, hawk, print)
+            self.assertEqual(spawn.call_args.args[0], [str(kh.HOME / "days/MelonMix.exe"), str(nds)])
+
     def test_mod_swap_and_restore(self):
         root = self.base / "openkh/mod"
         live = root / "kh1"
